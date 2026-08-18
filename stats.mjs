@@ -24,6 +24,7 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import yaml from 'js-yaml';
 import { resolveColumns, parseTrackerRow } from './tracker-parse.mjs';
 import { normalizeStatus } from './followup-cadence.mjs';
+import { validateFlags } from './lib/cli-flags.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const APPS_FILE = join(ROOT, 'data', 'applications.md');
@@ -471,6 +472,12 @@ function printSummary(stats) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const validation = validateFlags(process.argv.slice(2), ['--summary', '--help', '-h']);
+  if (!validation.valid) {
+    console.error(validation.error);
+    process.exit(1);
+  }
+
   const stats = computeAllStats();
   if (process.argv.includes('--summary')) printSummary(stats);
   else console.log(JSON.stringify(stats, null, 2));
